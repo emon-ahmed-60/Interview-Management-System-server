@@ -4,7 +4,7 @@ const { MongoClient, ObjectId } = require("mongodb");
 require("dotenv").config();
 
 const app = express();
-const port = process.env.PORT || 5000;
+const port = process.env.PORT || 8000;
 
 // Middleware
 app.use(cors());
@@ -17,7 +17,7 @@ const client = new MongoClient(uri);
 
 async function run() {
   try {
-    await client.connect();
+    // await client.connect();
     const database = client.db(process.env.DB_NAME);
     const applicantsCollection = database.collection("applicants");
 
@@ -81,7 +81,7 @@ async function run() {
       }
     });
   } finally {
-    // console.log("MongoDB connected!");
+    // await client.close();
   }
 }
 
