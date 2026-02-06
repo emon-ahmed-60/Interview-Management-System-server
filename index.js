@@ -21,51 +21,65 @@ async function run() {
     const database = client.db(process.env.DB_NAME);
     const applicantsCollection = database.collection("applicants");
 
-    // Health check
-    app.get("/health", (req, res) => {
-      res.send({ status: "ok", time: new Date() });
-    });
-
     // Get all applicants
     app.get("/applicants", async (req, res) => {
-      const applicants = await applicantsCollection.find().toArray();
-      res.json(applicants);
+      try {
+        const applicants = await applicantsCollection.find().toArray();
+        res.send(applicants);
+      } catch (error) {
+        console.log(error);
+        res.status(500).json({ error: "Internal Server Error" });
+      }
     });
 
     // Add new applicant
     app.post("/applicants", async (req, res) => {
-      const newApplicant = {
-        ...req.body,
-        status: "Pending",
-        interviewDate: "",
-        interviewTime: "",
-        marks: "",
-        comment: "",
-        createdAt: new Date(),
-      };
-      const result = await applicantsCollection.insertOne(newApplicant);
-      res.json(result.ops || newApplicant);
+      try {
+        const newApplicant = {
+          ...req.body,
+          status: "Pending",
+          interviewDate: "",
+          interviewTime: "",
+          marks: "",
+          comment: "",
+          createdAt: new Date(),
+        };
+        const result = await applicantsCollection.insertOne(newApplicant);
+        res.send(result);
+      } catch (error) {
+        console.log(error);
+        res.status(500).json({ error: "Internal Server Error" });
+      }
     });
 
     // Update applicant (any field)
-    app.put("/applicants/:id", async (req, res) => {
-      const id = req.params.id;
-      const updates = { ...req.body };
-      const result = await applicantsCollection.findOneAndUpdate(
-        { _id: new ObjectId(id) },
-        { $set: updates },
-        { returnDocument: "after" }
-      );
-      res.json(result.value);
+    app.patch("/applicants/:id", async (req, res) => {
+      try {
+        const id = req.params.id;
+        const query = { _id: new ObjectId(id) };
+        const updates = {
+          $set: req.body,
+        };
+        const result = await applicantsCollection.updateOne(query, updates);
+        res.send(result);
+      } catch (error) {
+        console.log(error);
+        res.status(500).json({ error: "Internal Server Error" });
+      }
     });
 
     // Delete applicant
     app.delete("/applicants/:id", async (req, res) => {
-      const id = req.params.id;
-      const result = await applicantsCollection.deleteOne({ _id: new ObjectId(id) });
-      res.json({ deletedCount: result.deletedCount });
+      try {
+        const id = req.params.id;
+        const query = { _id: new ObjectId(id) };
+        const result = await applicantsCollection.deleteOne(query);
+        res.send(result);
+      } catch (error) {
+        console.log(error);
+        res.status(500).json({ error: "Internal Server Error" });
+      }
     });
-
   } finally {
     // console.log("MongoDB connected!");
   }
